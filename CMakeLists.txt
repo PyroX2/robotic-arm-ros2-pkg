@@ -2,10 +2,34 @@ cmake_minimum_required(VERSION 3.16)
 project(custom_robot)
 
 
+find_package(ros2_control_cmake REQUIRED)
+find_package(hardware_interface REQUIRED)
+
 # find dependencies
 set(THIS_PACKAGE_INCLUDE_DEPENDS
-  rclcpp
-  rclcpp_lifecycle
+hardware_interface
+pluginlib
+rclcpp
+rclcpp_lifecycle
+)
+
+
+## COMPILE
+add_library(
+  custom_robot
+  SHARED
+  hardware/rrrbot.cpp
+)
+target_compile_features(custom_robot PUBLIC cxx_std_17)
+target_include_directories(custom_robot PUBLIC
+$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/hardware/include>
+$<INSTALL_INTERFACE:include/custom_robot>
+)
+target_link_libraries(custom_robot PUBLIC
+  hardware_interface::hardware_interface
+  pluginlib::pluginlib
+  rclcpp::rclcpp
+  rclcpp_lifecycle::rclcpp_lifecycle
 )
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
@@ -17,6 +41,12 @@ find_package(ament_cmake REQUIRED)
 # uncomment the following section in order to fill in
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
+
+# INSTALL
+install(
+  DIRECTORY hardware/include/
+  DESTINATION include/custom_robot
+)
 
 install(
   DIRECTORY launch custom_robot_control urdf
