@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!-- Revolute-Revolute Manipulator -->
+<!--
+Copied and modified from ROS1 example -
+https://github.com/ros-simulation/gazebo_ros_demos/blob/kinetic-devel/rrbot_description/urdf/rrbot.xacro
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="3dof_robot">
+  <xacro:arg name="prefix" default="" />
+
+  <!-- Import RRRBot macro -->
+  <xacro:include filename="$(find custom_robot)/urdf/rrrbot_description.urdf.xacro" />
+  <!-- <xacro:include filename="$(find ros2_control_demo_description)/rrbot/urdf/rrbot_description.urdf.xacro" /> -->
+
+  <!-- Import Rviz colors -->
+  <xacro:include filename="$(find custom_robot)/urdf/rrrbot.materials.xacro" />
+
+  <!-- Import RRBot ros2_control description -->
+  <xacro:include filename="$(find custom_robot)/custom_robot_control/rrrbot.custom_robot_control.xacro" />
+
+  <!-- Used for fixing robot -->
+  <link name="world"/>
+
+  <xacro:rrrbot parent="world" prefix="$(arg prefix)">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </xacro:rrrbot>
+
+  <xacro:rrrbot_custom_robot_control
+    name="RRRBot" prefix="$(arg prefix)" />
+</robot>
